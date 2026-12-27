@@ -7,6 +7,14 @@ import { chromium, webkit } from 'playwright-core'
 const home = process.env.SITE_URL || 'http://127.0.0.1:8765/'
 const fragment = readFileSync('docs/payload.txt','utf8')
 const url = home + '#' + fragment
+async function expectCyan(page,x,y) {
+  const gameFrame = page.frame({url:'about:srcdoc'})
+  await gameFrame.waitForFunction(([x,y]) => {
+    const ctx = document.querySelector('canvas').getContext('2d')
+    const [r,g,b] = ctx.getImageData(x*32+16,y*32+16,1,1).data
+    return r === 54 && g === 227 && b === 238
+  }, [x,y], {timeout:2000})
+}
 const offlineUrl = execFileSync('python', ['-c', `
 from PIL import Image
 import zxingcpp
@@ -35,6 +43,15 @@ for (const engine of [chromium, webkit]) {
     assert.match(await page.locator('pre').textContent(),/^1f 8b/)
     await page.locator('#play').tap()
     const game = page.frameLocator('iframe')
+    const tap = key => game.getByText(key,{exact:true}).tap()
+    await tap('Left')
+    await expectCyan(page,2,1)
+    await tap('Right')
+    await expectCyan(page,5,1)
+    await tap('Rotate')
+    await expectCyan(page,4,0)
+    await tap('Rotate')
+    await expectCyan(page,3,1)
     await game.getByText('Drop',{exact:true}).tap()
     assert.equal(await game.locator('#points').textContent(),'100')
     await page.locator('.back').tap()
@@ -94,33 +111,25 @@ for (const engine of [chromium, webkit]) {
     assert.equal(await score(),'0')
     assert.equal(await game.locator('#best').textContent(),final)
 
-    // Wait for each touch to reach the board before sending keyboard input.
-    const gameFrame = page.frame({url:'about:srcdoc'})
-    async function expectCyan(x,y) {
-      await gameFrame.waitForFunction(([x,y]) => {
-        const ctx = document.querySelector('canvas').getContext('2d')
-        const [r,g,b] = ctx.getImageData(x*32+16,y*32+16,1,1).data
-        return r === 54 && g === 227 && b === 238
-      }, [x,y], {timeout:2000})
-    }
-    await expectCyan(3,1)
+    // Check keyboard play on its own, without alternating touch and keys mid-move.
+    await expectCyan(page,3,1)
     await page.clock.runFor(760)
     await page.keyboard.press('Space')
     await page.clock.runFor(2000)
     assert.equal(await go.isVisible(),true)
     await page.keyboard.press('Space')
     await page.keyboard.press('ArrowLeft')
-    await expectCyan(2,2)
-    await control('Right').tap()
-    await expectCyan(5,2)
+    await expectCyan(page,2,2)
+    await page.keyboard.press('ArrowRight')
+    await expectCyan(page,5,2)
     for (let i=0; i<5; i++) await page.keyboard.press('ArrowLeft')
-    await expectCyan(0,2)
+    await expectCyan(page,0,2)
     for (let i=0; i<3; i++) await page.keyboard.press('ArrowRight')
-    await expectCyan(5,2)
-    await control('Rotate').tap()
-    await expectCyan(4,1)
+    await expectCyan(page,5,2)
+    await page.keyboard.press('ArrowUp')
+    await expectCyan(page,4,1)
     await page.keyboard.press('ArrowDown')
-    await expectCyan(4,14)
+    await expectCyan(page,4,14)
     assert.equal(await score(),'0')
     await page.locator('.scan').tap()
     const qr = page.locator('dialog img')
