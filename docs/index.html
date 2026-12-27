@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090f26">
+  <meta name="description" content="Stack colorful blocks and clear rows. This whole arcade game fits in one QR code.">
+  <title>QRazy Drop</title>
+  <link rel="icon" href="block.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="sky.js" defer></script><script src="launcher.js" defer></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main>
+    <section class="intro">
+      <h1 aria-label="QRazy Drop">
+        <svg viewBox="0 0 39 9" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M1 0h5v1h1v5H6v1h1v1H5V7H1V6H0V1h1zm1 2v3h1V4h1v1h1V2zM8 0h6v1h1v3h-1v1h1v2h-2V6h-1V5h-2v2H8zm2 2v1h3V2zm7-2h5v1h1v6h-2V5h-3v2h-2V1h1zm1 2v1h3V2zM24 0h7v2h-1v1h-1v1h-1v1h3v2h-7V5h1V4h1V3h1V2h-3zM32 0h2v2h1v1h1V2h1V0h2v3h-1v1h-1v1h-1v2h-2V5h-1V4h-1z"/>
+        </svg>
+        <svg viewBox="0 0 31 9" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M0 0h5v1h1v1h1v3H6v1H5v1H0zm2 2v3h2V4h1V3H4V2zM8 0h6v1h1v3h-1v1h1v2h-2V6h-1V5h-2v2H8zm2 2v1h3V2zm7-2h5v1h1v5h-1v1h-5V6h-1V1h1zm1 2v3h3V2zM24 0h6v1h1v3h-1v1h-4v2h-2zm2 2v1h3V2z"/>
+        </svg>
+      </h1>
+      <div class="keys">
+        <p>Fill rows to score</p>
+        <div>Move <span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div>Rotate <kbd>↑</kbd></div>
+        <div>Drop <kbd>↓</kbd></div>
+        <div>Play / pause <kbd>Space</kbd></div>
+      </div>
+    </section>
+    <section class="cabinet" aria-label="Arcade">
+      <p id="status" role="status">Loading…</p>
+      <iframe title="QRazy Drop game" sandbox="allow-scripts" hidden></iframe>
+    </section>
+    <button class="scan" aria-label="Show full-size QR code" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M2 2h9v9H2zm2 2v5h5V4zm1 1h3v3H5zm8-3h9v9h-9zm2 2v5h5V4zm1 1h3v3h-3zM2 13h9v9H2zm2 2v5h5v-5zm1 1h3v3H5zm8-3h5v3h-2v2h-3zm7 0h2v5h-2zm-2 5h2v2h-2zm-5 2h5v2h-5zm7 0h2v2h-2z"/>
+      </svg>
+      <strong>Scan to play</strong>
+      <img src="qr.png" alt="" loading="lazy">
+      <span>Enlarge QR <b aria-hidden="true">↗</b></span>
+    </button>
+  </main>
+  <dialog aria-label="Scan to play">
+    <form method="dialog"><strong>Scan to play</strong><button aria-label="Close">×</button></form>
+    <img src="qr.png" alt="QR code containing the complete game" loading="lazy">
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "qrazy-drop",
+  "private": true,
+  "scripts": {
+    "build": "python build.py",
+    "test": "node --test test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "terser": "5.51.4"
+  }
+}

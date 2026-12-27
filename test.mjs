@@ -1,0 +1,99 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { chromium, webkit } from 'playwright-core'
+
+const home = process.env.SITE_URL || 'http://127.0.0.1:8765/'
+const fragment = readFileSync('docs/payload.txt','utf8')
+const url = home + '#' + fragment
+
+for (const engine of [chromium, webkit]) {
+  test(engine.name() + ' — scan, play, lose, restart and reopen offline', async t => {
+    const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {})
+    t.after(() => browser.close())
+    const context = await browser.newContext({
+      viewport: {width:390,height:844}, isMobile:true, hasTouch:true
+    })
+    context.setDefaultTimeout(12000)
+    const page = await context.newPage()
+    const start = Date.now()
+    await page.clock.install({time:start})
+    await page.clock.pauseAt(start+5000)
+    const errors = []
+    const requests = []
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('request', r => requests.push(r.url()))
+    await page.goto(url)
+    const game = page.frameLocator('iframe')
+    const go = game.locator('#go')
+    const score = () => game.locator('#points').textContent()
+    const control = key => game.locator('nav').getByText(key, {exact:true})
+    const board = game.locator('canvas')
+    const pixel = (x,y) => board.evaluate((c,[x,y]) =>
+      [...c.getContext('2d').getImageData(x*32+16, y*32+16, 1, 1).data].slice(0,3), [x,y])
+
+    await go.tap()
+    await control('Drop').tap()
+    assert.equal(await score(),'100')
+    await game.locator('#hold').tap()
+    assert.equal(await go.textContent(),'Resume')
+    await go.tap()
+    for(let n=0; n<17 && await go.isHidden(); n++) await control('Drop').tap()
+    assert.match(await go.textContent(),/Game over/)
+    const final = await score()
+    await go.tap()
+    assert.equal(await score(),'0')
+    assert.equal(await game.locator('#best').textContent(),final)
+
+    // The opening bar advances one row per tick, except while paused.
+    await page.clock.runFor(760)
+    await page.keyboard.press('Space')
+    await page.clock.runFor(2000)
+    assert.equal(await go.isVisible(),true)
+    await page.keyboard.press('Space')
+    const cyan = [54,227,238]
+    await page.keyboard.press('ArrowLeft')
+    assert.deepEqual(await pixel(2,2),cyan)
+    await control('Right').tap()
+    for (let i=0; i<5; i++) await page.keyboard.press('ArrowLeft')
+    assert.deepEqual(await pixel(0,2),cyan)
+    for (let i=0; i<3; i++) await page.keyboard.press('ArrowRight')
+    await control('Rotate').tap()
+    assert.deepEqual(await pixel(4,1),cyan)
+    await page.keyboard.press('ArrowDown')
+    assert.deepEqual(await pixel(4,14),cyan)
+    assert.equal(await score(),'0')
+    await page.locator('.scan').tap()
+    await page.locator('dialog img').evaluate(img=>img.decode())
+    await page.locator('dialog button').tap()
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+    assert.ok(!requests.some(r=>r.endsWith('payload.txt')))
+    assert.deepEqual(errors,[])
+
+    await context.setOffline(true)
+    const offline = await context.newPage()
+    await offline.goto(url)
+    await offline.frameLocator('iframe').locator('#go').tap()
+    await offline.frameLocator('iframe').getByText('Drop',{exact:true}).tap()
+    assert.equal(await offline.frameLocator('iframe').locator('#points').textContent(),'100')
+    const bare = await context.newPage()
+    await bare.goto(home)
+    await bare.frameLocator('iframe').locator('#go').waitFor()
+
+    const standalone = await context.newPage()
+    await standalone.setContent(gunzipSync(Buffer.from(fragment,'base64url')).toString())
+    await standalone.locator('#go').tap()
+    await standalone.getByText('Drop',{exact:true}).tap()
+    assert.equal(await standalone.locator('#points').textContent(),'100')
+
+    await context.setOffline(false)
+    const invalid = await context.newPage()
+    await invalid.goto(url.slice(0,-1))
+    await invalid.getByText(/unrecognized game/).waitFor()
+    assert.equal(await invalid.locator('iframe').isVisible(),false)
+    const direct = await context.newPage()
+    await direct.goto(home)
+    await direct.frameLocator('iframe').locator('#go').waitFor()
+  })
+}

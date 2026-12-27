@@ -1,0 +1,131 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;background:#0c1226;color:white;text-align:center;font:bold 16px monospace}
+canvas{display:block;margin:auto;height:min(75vh,180vw)}
+button{font:inherit;width:22%;height:10vh;touch-action:manipulation}
+#go{position:absolute;top:42%;width:55%;left:22%}
+</style>
+<header><span>Score <b id=points aria-live=polite></b></span> <span>Best <b id=best>0</b></span> <button id=hold disabled>Pause</button></header>
+<canvas id=board width=256 height=480>Fill rows to score</canvas>
+<nav><button>Left</button><button>Right</button><button>Rotate</button><button>Drop</button></nav>
+<button id=go>Play</button>
+<script>
+const ctx = board.getContext('2d')
+let grid, piece, color, x, y, score, timer
+
+function spawn(type = Math.random()*7|0) {
+    color = type+1
+    // Each pair of digits is a local x,y coordinate.
+    piece = ['011121','000111','0010011121','00101121','00100111','1001112112','0020011121'][type].match(/../g).map(([i,j]) => [+i,+j])
+    x = 3
+    y = 0
+    if (!fits(x,y,piece)) pauseGame('Game over · Retry')
+}
+
+function reset() {
+    // The opening bar fills the three-cell gap in the bottom row.
+    grid = Array(88).fill(0).concat([...'00000006220000664220003644400033'].map(Number))
+    score = 0
+    spawn(0)
+}
+
+function fits(a,b,shape) {
+    return shape.every(([i,j]) => a + i >= 0 && a + i < 8 && b + j < 15 && !grid[(b + j)*8+a + i])
+}
+
+function cell(a,b,c) {
+    function rect(ink,offset,height,width=30) {
+        ctx.fillStyle = ink
+        ctx.fillRect(a*32+1,b*32+offset,width,height)
+    }
+    rect(['#111a32','#36e3ee','#f57','#fc4','#6e9','#f8b','#48f','#f85'][c],1,30)
+    if(c) {
+        rect('#fff6',1,4)
+        rect('#fff4',5,21,4)
+        rect('#0016',26,5)
+    }
+}
+
+function draw() {
+    grid.forEach((c,i) => cell(i%8,i>>3,c))
+    for (let row of [bottom(),y]) {
+        ctx.globalAlpha = row==y ? 1 : .25
+        piece.forEach(([i,j]) => cell(x + i,row + j,color))
+    }
+    points.textContent = score
+    best.textContent = Math.max(score,best.textContent)
+}
+
+function bottom(){
+    let b = y
+    while(fits(x,b+1,piece)) b++
+    return b
+}
+
+function pauseGame(label) {
+    clearTimeout(timer)
+    hold.disabled = true
+    go.hidden = false
+    go.textContent = label
+}
+
+function schedule() {
+    draw()
+    if(go.hidden) timer=setTimeout(tick,Math.max(130,760-score/4))
+}
+
+function tick() {
+    if (fits(x,y+1,piece)) y++
+    else {
+        piece.forEach(([i,j]) => grid[(y + j)*8+x + i]=color)
+        for (let n=0;n<120;n+=8) {
+            if(grid.slice(n,n+8).every(Boolean)) {
+                grid.splice(n,8)
+                grid.unshift(0,0,0,0,0,0,0,0)
+                score+=100
+            }
+        }
+        spawn()
+    }
+    schedule()
+}
+
+go.onclick = () => {
+    if (go.textContent=='Game over · Retry') reset()
+    hold.disabled=false
+    go.hidden=true
+    schedule()
+}
+hold.onclick = () => pauseGame('Resume')
+onblur = () => hold.click()
+document.onvisibilitychange = () => document.hidden && hold.click()
+function input(key) {
+    if (!go.hidden) return
+    const a = x + [-1,1,0,0][key]
+    const next = key==2 && color!=5 ? piece.map(([i,j])=>[2-j,i]) : piece
+    if (fits(a,y,next)) {
+        piece=next
+        x=a
+        if (key==3) {
+            y=bottom()
+            clearTimeout(timer)
+            tick()
+        } else draw()
+    }
+}
+
+document.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>input(i))
+onkeydown = e => {
+    const k = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(e.key)
+    if(k>=0) {
+        e.preventDefault()
+        if(k>=3 && e.repeat) return
+        if(k<4) input(k)
+        else (go.hidden ? hold : go).click()
+    }
+}
+reset()
+draw()
+</script>

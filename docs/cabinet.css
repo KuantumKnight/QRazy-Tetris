@@ -1,0 +1,68 @@
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+  color: #eef8ff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+header,nav { display: flex; width: 100%; justify-content: space-between; gap: 2.4vw }
+header { height: max(44px,9vh); text-align: left; align-items: center; padding: 0 1vw; box-sizing: border-box }
+span { font: bold clamp(11px,3.9vw,15px) monospace; text-transform: uppercase; letter-spacing: .13em; color: #8da8d5 }
+b { display: block; font-size: clamp(17px,7vw,30px); color: #ffde65; margin-top: .1em; letter-spacing: 0 }
+#best { color: white }
+canvas {
+  height: min(78vh,182vw,calc(100vh - 116px));
+  background: #060f24;
+  box-shadow: 0 0 0 3px #050b1a,0 0 0 5px #314971;
+  image-rendering: pixelated;
+}
+button {
+  margin: 0;
+  font: 800 clamp(11px,3.8vw,16px) monospace;
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  color: white;
+  background: #314b7d;
+  box-shadow: inset 0 3px #fff3, inset 0 -5px #050d2766, 0 3px #050c1b;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 3px solid white; outline-offset: -3px }
+button:hover { filter: brightness(1.15) }
+button:active { transform: translateY(2px); filter: brightness(.95) }
+#hold { width: max(44px,14vw); height: max(44px,6vh); font-size: 0 }
+#hold:disabled { opacity: .5; cursor: default }
+#hold::before { content:''; display: inline-block; border-inline: 5px solid; width: 5px; height: 17px }
+#go {
+  width: auto;
+  left: 12%;
+  right: 12%;
+  top: 45%;
+  height: max(45px,9vh);
+  color: #1d1835;
+  background: #ffdc52;
+  font: 900 clamp(15px,6vw,25px) monospace;
+  text-transform: uppercase;
+  text-shadow: 0 1px #fff7;
+  box-shadow: inset 0 4px #fff49e,inset 0 -6px #ed8c27,0 0 0 5px #080d21,0 13px 28px #0009;
+}
+#go::before { content:'▶'; margin-right: .5em; font-size: .86em }
+nav { padding: 0 0 5px }
+nav button { flex: 1; height: max(46px,9.5vh); padding-bottom: 4px }
+nav button::before { display: block; font: bold min(9vw,4.5vh) / 1.05 Arial }
+nav button:nth-child(1)::before { content: '←' }
+nav button:nth-child(2)::before { content: '→' }
+nav button:nth-child(3)::before { content: '↻' }
+nav button:last-child { background: #54e5dd; color: #072638 }
+nav button:last-child::before { content: '↓' }
+@media (max-height: 520px) {
+  canvas { height: calc(100vh - 116px) }
+  b { font-size: 16px }
+  #go { font-size: 14px; top: 41% }
+}
