@@ -7,6 +7,14 @@ import { chromium, webkit } from 'playwright-core'
 const home = process.env.SITE_URL || 'http://127.0.0.1:8765/'
 const fragment = readFileSync('docs/payload.txt','utf8')
 const url = home + '#' + fragment
+
+// Keep gravity from moving the piece between input and canvas checks on slow runners.
+async function freezeGravity(page) {
+  const start = Date.now()
+  await page.clock.install({time:start})
+  await page.clock.pauseAt(start+5000)
+}
+
 async function expectCyan(page,x,y) {
   const gameFrame = page.frame({url:'about:srcdoc'})
   await gameFrame.waitForFunction(([x,y]) => {
@@ -27,6 +35,7 @@ for (const engine of [chromium, webkit]) {
     t.after(() => browser.close())
     const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844},isMobile:true,hasTouch:true})
     page.setDefaultTimeout(10000)
+    await freezeGravity(page)
     await page.goto(home)
     const file = page.locator('#file')
     await file.setInputFiles('docs/block.svg')
@@ -52,7 +61,7 @@ for (const engine of [chromium, webkit]) {
     await expectCyan(page,4,0)
     await tap('Rotate')
     await expectCyan(page,3,1)
-    await game.getByText('Drop',{exact:true}).tap()
+    await tap('Drop')
     assert.equal(await game.locator('#points').textContent(),'100')
     await page.locator('.back').tap()
     await page.locator('#demo').waitFor()
@@ -86,9 +95,7 @@ for (const engine of [chromium, webkit]) {
     })
     context.setDefaultTimeout(12000)
     const page = await context.newPage()
-    const start = Date.now()
-    await page.clock.install({time:start})
-    await page.clock.pauseAt(start+5000)
+    await freezeGravity(page)
     const errors = []
     const requests = []
     page.on('pageerror', e => errors.push(e.message))
