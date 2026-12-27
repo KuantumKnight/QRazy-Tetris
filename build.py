@@ -63,19 +63,25 @@ def write_qr(name, url):
 
 def build():
     html, url = pack()
-    write_qr("offline", offline_url(html))
+    offline = offline_url(html)
+    write_qr("offline", offline)
     write_qr("qr", url)
     payload = url.split("#")[1]
     assert gzip.decompress(base64.urlsafe_b64decode(payload + "==")) == html
     (SITE / "payload.txt").write_text(payload, encoding="ascii")
 
     # Pin the exact fragment, before decoding or inflating any user-provided input.
-    digest = hashlib.sha256(payload.encode()).hexdigest()
     launcher = SITE / "launcher.js"
     content = launcher.read_text(encoding="utf8")
-    content, count = re.subn(r"const expected = '.*?'", f"const expected = '{digest}'", content)
-    assert count == 1
+    for key, value in (("expected", payload), ("expectedOffline", offline), ("webPrefix", PREFIX)):
+        item = value if key == "webPrefix" else hashlib.sha256(value.encode()).hexdigest()
+        content, count = re.subn(rf"const {key} = '.*?'", f"const {key} = '{item}'", content)
+        assert count == 1
     launcher.write_text(content, encoding="utf8", newline="\n")
+    decoder = Path("node_modules/jsqr")
+    vendor = subprocess.check_output(["node", "node_modules/terser/bin/terser", decoder / "dist/jsQR.js", "-mc"])
+    (SITE / "jsQR.min.js").write_bytes(b"/*! jsQR 1.4.0, minified. See jsQR.LICENSE.txt */\n" + vendor)
+    (SITE / "jsQR.LICENSE.txt").write_bytes((decoder / "LICENSE").read_bytes().rstrip() + b"\n")
 
 
 if __name__ == "__main__":

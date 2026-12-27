@@ -4,6 +4,7 @@ body {
   justify-content: space-between;
   align-items: center;
   width: 100vw;
+  max-width: none;
   height: 100vh;
   background: transparent;
   color: #eef8ff;
@@ -40,6 +41,7 @@ button:active { transform: translateY(2px); filter: brightness(.95) }
 #hold:disabled { opacity: .5; cursor: default }
 #hold::before { content:''; display: inline-block; border-inline: 5px solid; width: 5px; height: 17px }
 #go {
+  transform: none;
   width: auto;
   left: 12%;
   right: 12%;

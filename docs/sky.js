@@ -27,7 +27,7 @@ function drawSky() {
       rect('#fff',x,y)
     }
   }
-  const moon = Math.min(w,h)/21
+  const moon = innerWidth < 600 ? 0 : Math.min(w,h)/21
   for (let y=-Math.floor(moon);y<=moon;y++) {
     for (let x=-Math.floor(moon);x<=moon;x++) {
       if (x*x+y*y < moon*moon && Math.hypot(x-.48*moon,y+.3*moon) > moon*.95) {

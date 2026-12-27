@@ -14,6 +14,33 @@ print(zxingcpp.read_barcode(Image.open("docs/offline.png").convert("L")).text)
 `], {encoding:'utf8'}).trim()
 
 for (const engine of [chromium, webkit]) {
+  test(engine.name() + ' — upload, inspect, play and reject unreadable images', async t => {
+    const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {})
+    t.after(() => browser.close())
+    const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    page.setDefaultTimeout(10000)
+    await page.goto(home)
+    const file = page.locator('#file')
+    await file.setInputFiles('docs/block.svg')
+    await page.getByText(/No readable QR/).waitFor()
+    await file.setInputFiles('docs/qr.svg')
+    await page.getByText('Game ready').waitFor()
+    assert.match(await page.locator('pre').textContent(),/^<!doctype html>/)
+    await page.locator('#reset').tap()
+    await file.setInputFiles('docs/offline.png')
+    await page.getByText('Game ready').waitFor()
+    await page.getByText('Read QR').tap()
+    assert.equal(await page.locator('pre').textContent(),offlineUrl)
+    await page.getByText('Decode Base64').tap()
+    assert.match(await page.locator('pre').textContent(),/^1f 8b/)
+    await page.locator('#play').tap()
+    const game = page.frameLocator('iframe')
+    await game.getByText('Drop',{exact:true}).tap()
+    assert.equal(await game.locator('#points').textContent(),'100')
+    await page.locator('.back').tap()
+    await page.locator('#demo').waitFor()
+  })
+
   test(engine.name() + ' — first launch from the offline QR with no network or cache', async t => {
     assert.ok(offlineUrl.startsWith('data:text/html,'))
     const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {})
@@ -38,7 +65,7 @@ for (const engine of [chromium, webkit]) {
     const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {})
     t.after(() => browser.close())
     const context = await browser.newContext({
-      viewport: {width:390,height:844}, isMobile:true, hasTouch:true
+      viewport: {width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce'
     })
     context.setDefaultTimeout(12000)
     const page = await context.newPage()
@@ -58,7 +85,7 @@ for (const engine of [chromium, webkit]) {
     const pixel = (x,y) => board.evaluate((c,[x,y]) =>
       [...c.getContext('2d').getImageData(x*32+16, y*32+16, 1, 1).data].slice(0,3), [x,y])
 
-    await go.tap()
+    await page.locator('#play').tap()
     await control('Drop').tap()
     assert.equal(await score(),'100')
     await game.locator('#hold').tap()
@@ -100,24 +127,55 @@ for (const engine of [chromium, webkit]) {
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
     assert.ok(!requests.some(r=>r.endsWith('payload.txt')))
     assert.deepEqual(errors,[])
+    await page.clock.resume()
 
     await context.setOffline(true)
     const offline = await context.newPage()
     await offline.goto(url)
-    await offline.frameLocator('iframe').locator('#go').tap()
+    await offline.locator('#play').tap()
     await offline.frameLocator('iframe').getByText('Drop',{exact:true}).tap()
     assert.equal(await offline.frameLocator('iframe').locator('#points').textContent(),'100')
     const bare = await context.newPage()
     await bare.goto(home)
-    await bare.frameLocator('iframe').locator('#go').waitFor()
+    await bare.locator('#demo').tap()
+    await bare.getByText('Game ready').waitFor()
 
     await context.setOffline(false)
     const invalid = await context.newPage()
     await invalid.goto(url.slice(0,-1))
     await invalid.getByText(/unrecognized game/).waitFor()
     assert.equal(await invalid.locator('iframe').isVisible(),false)
-    const direct = await context.newPage()
-    await direct.goto(home)
-    await direct.frameLocator('iframe').locator('#go').waitFor()
   })
 }
+
+test('Camera reads a real QR from a simulated stream and releases the track', async t => {
+  const browser = await chromium.launch({channel:'chrome'})
+  t.after(() => browser.close())
+  const page = await browser.newPage({reducedMotion:'reduce'})
+  page.setDefaultTimeout(10000)
+  await page.goto(home)
+  await page.evaluate(async () => {
+    const image = document.querySelector('.preview img')
+    await image.decode()
+    const camera = document.createElement('canvas')
+    camera.width = 1280
+    camera.height = 900
+    const ctx = camera.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0,0,1280,900)
+    navigator.mediaDevices.getUserMedia = async () => {
+      const stream = camera.captureStream(10)
+      window.testTrack = stream.getVideoTracks()[0]
+      setTimeout(() => ctx.drawImage(image,270,80,740,740),120)
+      return stream
+    }
+  })
+  await page.locator('#camera').click()
+  await page.getByText('Game ready').waitFor()
+  assert.equal(await page.evaluate(()=>window.testTrack.readyState),'ended')
+  await page.locator('#reset').click()
+  await page.evaluate(()=>{ navigator.mediaDevices.getUserMedia = async () => { throw new Error('denied') } })
+  await page.locator('#camera').click()
+  await page.getByText(/Camera unavailable/).waitFor()
+  assert.ok(await page.locator('#upload').isEnabled())
+})

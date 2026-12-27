@@ -8,11 +8,13 @@
   <title>QRazy Drop</title>
   <link rel="icon" href="block.svg">
   <link rel="stylesheet" href="style.css">
-  <script src="sky.js" defer></script><script src="launcher.js" defer></script>
+  <script src="sky.js" defer></script>
+  <script src="jsQR.min.js" defer></script>
+  <script src="launcher.js" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <main>
+  <main class="home">
     <section class="intro">
       <h1 aria-label="QRazy Drop">
         <svg viewBox="0 0 39 9" fill="currentColor" aria-hidden="true">
@@ -22,6 +24,23 @@
           <path fill-rule="evenodd" d="M0 0h5v1h1v1h1v3H6v1H5v1H0zm2 2v3h2V4h1V3H4V2zM8 0h6v1h1v3h-1v1h1v2h-2V6h-1V5h-2v2H8zm2 2v1h3V2zm7-2h5v1h1v5h-1v1h-5V6h-1V1h1zm1 2v3h3V2zM24 0h6v1h1v3h-1v1h-4v2h-2zm2 2v1h3V2z"/>
         </svg>
       </h1>
+      <div class="explanation">
+        <p id="detail" aria-live="polite"></p>
+        <small>Select a step to inspect its output.</small>
+      </div>
+      <div class="actions">
+        <p>Scan or upload a QRazy Drop code to unpack the game and play.</p>
+        <input id="file" type="file" accept="image/*" hidden>
+        <button id="upload" class="key yellow">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6"/></svg>
+          Upload QR image
+        </button>
+        <button id="camera" class="key">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan with camera
+        </button>
+        <small>Images stay on your device.</small>
+      </div>
       <div class="keys">
         <p>Fill rows to score</p>
         <div>Move <span><kbd>←</kbd> <kbd>→</kbd></span></div>
@@ -29,9 +48,39 @@
         <div>Drop <kbd>↓</kbd></div>
         <div>Play / pause <kbd>Space</kbd></div>
       </div>
+      <a class="back" href="./" aria-label="Back to QR reader">← <span>Load another QR</span></a>
+    </section>
+    <section class="reader" aria-label="QR reader">
+      <div id="sample">
+        <div class="bar">
+          <strong>Game QR</strong>
+          <a href="offline.png" download="QRazy-Drop.png">Download ↓</a>
+        </div>
+        <button class="preview" aria-label="Enlarge or switch QR" aria-haspopup="dialog">
+          <img src="offline.png" alt="QRazy Drop offline QR">
+        </button>
+        <button class="key mint" id="demo">Unpack this QR <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="capture" hidden>
+        <strong>Scan game QR</strong>
+        <video muted playsinline></video>
+        <p>Center the whole code in the frame.</p>
+        <button class="key" id="cancel">Cancel</button>
+      </div>
+      <div id="process" hidden>
+        <div class="bar"><strong id="phase" role="status">Unpacking</strong><button id="reset">Reset</button></div>
+        <ol>
+          <li><button>Read QR <span></span></button></li>
+          <li><button>Verify game <span></span></button></li>
+          <li><button>Decode Base64 <span></span></button></li>
+          <li><button>Unzip HTML <span></span></button></li>
+        </ol>
+        <pre tabindex="0" aria-label="Decoded content"></pre>
+        <button id="play" class="key yellow" disabled>▶ Play game</button>
+      </div>
+      <p id="status" role="alert" hidden></p>
     </section>
     <section class="cabinet" aria-label="Arcade">
-      <p id="status" role="status">Loading…</p>
       <iframe title="QRazy Drop game" sandbox="allow-scripts" hidden></iframe>
     </section>
     <button class="scan" aria-label="Show offline and web QR codes" aria-haspopup="dialog">
