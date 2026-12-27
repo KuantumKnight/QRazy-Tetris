@@ -82,7 +82,7 @@ button:active { transform: translateY(2px) }
 .scan > svg { display: none }
 strong { text-transform: uppercase; font: 900 18px/1.1 monospace; letter-spacing: .12em }
 .scan img {
-  width: 356px;
+  width: 380px;
   height: auto;
   aspect-ratio: 1;
   image-rendering: pixelated;
@@ -91,10 +91,11 @@ strong { text-transform: uppercase; font: 900 18px/1.1 monospace; letter-spacing
   border-radius: 8px;
   box-shadow: 0 5px #96b3d7, 0 8px 0 2px #07112a, 0 10px 32px #080e2b80;
 }
-.scan span { font-size: 15px; padding: 4px 12px }
+.scan span { max-width: 290px; font-size: 15px; padding: 4px 10px }
+.scan span:last-child { color: #a6f6ff; margin-top: -14px }
 .scan b { font: 20px Arial }
 dialog {
-  width: min(100vw - 8px, 84dvh, 869px);
+  width: min(100vw - 8px, max(288px, 100dvh - 152px), 929px);
   max-width: 100vw;
   margin: auto;
   padding: 0;
@@ -104,14 +105,18 @@ dialog {
   border-radius: 12px;
 }
 dialog::backdrop { background: #01071ee6 }
-form { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 20px }
+form { display: flex; align-items: center; padding: 6px 8px }
 form button { width: 46px; height: 46px; font-size: 32px }
+form [aria-pressed] { font: inherit; width: auto; padding: 0 12px; border-radius: 6px }
+form [aria-pressed=true] { background: #ffdc52; color: #101a36 }
+form button:last-child { margin-left: auto }
+dialog p { margin: 10px 16px; font-size: 14px; text-align: center }
 dialog img { display: block; width: 100%; image-rendering: pixelated }
 
-@media (max-width: 500px) {
-  dialog { width: min(100vw - 8px, 350px) }
+@media (max-width: 500px) and (orientation: portrait) {
+  dialog { width: min(100vw, 374px) }
 }
-@media (max-width: 1230px), (max-height: 670px) {
+@media (max-width: 1330px), (max-height: 740px) {
   .scan img { width: 266px }
 }
 @media (max-width: 960px) and (min-width: 851px) {

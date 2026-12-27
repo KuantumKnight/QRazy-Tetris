@@ -1,10 +1,18 @@
 # QRazy Drop
 
-[**Play in your browser**](https://kuantumknight.github.io/QRazy-Tetris/) · [Full-size PNG](docs/qr.png) · [SVG](docs/qr.svg)
+[**Offline QR (PNG)**](docs/offline.png) · [Offline QR (SVG)](docs/offline.svg) · [Play on the web](https://kuantumknight.github.io/QRazy-Tetris/)
 
-Scan this code with your phone camera to play. The first scan needs internet to load the launcher. After that, scan again in the same browser to play offline while the launcher is cached.
+## Play offline on the first scan
 
-<a href="https://kuantumknight.github.io/QRazy-Tetris/"><img src="docs/qr.png" width="519" alt="Scan to play QRazy Drop"></a>
+1. Scan the code below with a QR reader that can copy the entire result as text.
+2. Copy the full result, starting with `data:text/html,`. Paste it into a compatible browser's address bar and press **Go**.
+3. Tap **Play**. You can do all three steps in airplane mode on a device that has never visited the game.
+
+<a href="docs/offline.png"><img src="docs/offline.png" width="555" alt="QRazy Drop offline game"></a>
+
+Some phone cameras only offer web links, and some browsers restrict [data URLs](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data). If your scanner shows no usable action, try a reader that supports copying raw text. Only open embedded games from sources you trust.
+
+For a normal camera link, use the [web QR](docs/qr.png). It needs internet on the first visit and works offline afterward while the launcher stays cached. Both codes are available from the QR button in the web game.
 
 ## How to play
 
@@ -19,7 +27,9 @@ Tap **Play**, then **Drop**. The first bar fits the gap at the bottom. Clear row
 
 ## What's in the QR?
 
-The QR contains a **1,936-byte URL**. Everything after the `#` is a Base64URL-encoded gzip stream. It expands from 1,417 bytes into a complete HTML game with its own board, drawing code, controls and scoring. You can also open [game.html](game.html) directly in a browser.
+The **offline QR** holds a 2,314-byte HTML data URL. It includes the compressed game, compact styling and the code that decompresses it using the browser's built-in gzip support. It makes no network requests and needs no cache, service worker or previous visit.
+
+The **web QR** contains a 1,936-byte HTTPS URL. Everything after the `#` is a Base64URL-encoded gzip stream. It expands from 1,417 bytes into a complete HTML game with its own board, drawing code, controls and scoring. You can also open [game.html](game.html) directly in a browser.
 
 The GitHub Pages launcher checks the fragment against the build's SHA-256 digest before decompressing it. It adds the arcade styling and displays the game in a sandboxed frame. Only visits without a fragment use the separate `payload.txt` fallback. The service worker caches the launcher and artwork. Clearing browser storage removes offline access.
 
@@ -35,6 +45,6 @@ npx playwright-core install webkit
 python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local game](http://127.0.0.1:8765/) or run `npm test` in a second terminal. The tests cover Chromium and WebKit, including a round played from the decompressed HTML with networking disabled.
+Open [the local game](http://127.0.0.1:8765/) or run `npm test` in a second terminal. The offline tests decode the PNG and open the result in fresh Chromium and WebKit sessions with networking disabled and service workers blocked. Run just those tests without a server with `node --test --test-name-pattern="first launch" test.mjs`.
 
-The build minifies the script, enforces the 2,000-byte budget, checks that the QR decodes byte-for-byte, and writes the images, fallback and digest. Publish `docs/` from the `main` branch with GitHub Pages. Change `PREFIX` in `build.py` if the public address changes. Increment the cache version in `docs/sw.js` when updating the site. A new game digest requires a fresh QR.
+The build minifies the script, checks both QR images byte-for-byte and writes the web fallback and digest. The web URL must stay below 2,000 bytes. The offline QR uses up to 2,331 bytes with medium error correction. Publish `docs/` from the `main` branch with GitHub Pages. Change `PREFIX` in `build.py` if the public address changes. Increment the cache version in `docs/sw.js` when updating the site. A changed digest requires a fresh web QR. Existing offline codes keep working independently.

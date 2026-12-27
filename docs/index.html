@@ -34,18 +34,24 @@
       <p id="status" role="status">Loading…</p>
       <iframe title="QRazy Drop game" sandbox="allow-scripts" hidden></iframe>
     </section>
-    <button class="scan" aria-label="Show full-size QR code" aria-haspopup="dialog">
+    <button class="scan" aria-label="Show offline and web QR codes" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" d="M2 2h9v9H2zm2 2v5h5V4zm1 1h3v3H5zm8-3h9v9h-9zm2 2v5h5V4zm1 1h3v3h-3zM2 13h9v9H2zm2 2v5h5v-5zm1 1h3v3H5zm8-3h5v3h-2v2h-3zm7 0h2v5h-2zm-2 5h2v2h-2zm-5 2h5v2h-5zm7 0h2v2h-2z"/>
       </svg>
-      <strong>Scan to play</strong>
-      <img src="qr.png" alt="" loading="lazy">
-      <span>Enlarge QR <b aria-hidden="true">↗</b></span>
+      <strong>Play offline</strong>
+      <img src="offline.png" alt="" loading="lazy">
+      <span>Scan and copy the text into your browser’s address bar.</span>
+      <span>Enlarge or switch QR <b aria-hidden="true">↗</b></span>
     </button>
   </main>
   <dialog aria-label="Scan to play">
-    <form method="dialog"><strong>Scan to play</strong><button aria-label="Close">×</button></form>
-    <img src="qr.png" alt="QR code containing the complete game" loading="lazy">
+    <form method="dialog">
+      <button type="button" aria-pressed="true">Offline</button>
+      <button type="button" aria-pressed="false">Web link</button>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="offline.png" alt="QRazy Drop QR code" loading="lazy">
+    <p aria-live="polite">Copy the full scan into your browser’s address bar. No internet needed.</p>
   </dialog>
 </body>
 </html>

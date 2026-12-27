@@ -6,6 +6,16 @@ const dialog = document.querySelector('dialog')
 document.querySelector('.scan').onclick = () => dialog.showModal()
 dialog.onclick = e => { if (e.target === dialog) dialog.close() }
 dialog.onclose = () => frame.focus()
+const modes = dialog.querySelectorAll('[aria-pressed]')
+const hint = dialog.querySelector('p')
+const offlineHint = hint.textContent
+modes.forEach((button, index) => {
+  button.onclick = () => {
+    modes.forEach(mode => mode.setAttribute('aria-pressed', mode === button))
+    dialog.querySelector('img').src = index ? 'qr.png' : 'offline.png'
+    hint.textContent = index ? 'Scan with your camera and tap the link. The first visit needs internet.' : offlineHint
+  }
+})
 
 async function loadText(file) {
   const response = await fetch(file)

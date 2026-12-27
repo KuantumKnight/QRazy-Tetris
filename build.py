@@ -1,10 +1,11 @@
-"""Build the QR and the fallback for visits without a scan."""
+"""Build the self-contained offline QR and its camera-friendly web counterpart."""
 import base64
 import gzip
 import hashlib
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import quote
 
 from PIL import Image
 import zxingcpp as zx
@@ -30,20 +31,42 @@ def pack():
     return html, url
 
 
-def build():
-    html, url = pack()
+def offline_url(html):
+    # Give the game its own compact skin without invalidating printed web QRs.
+    css = b"".join(Path("offline.css").read_bytes().splitlines())
+    skin = b"<title>QRazy Drop</title><style>" + css + b"</style>"
+    game = re.sub(b"<style>.*?</style>", skin, html)
+    data = base64.b64encode(gzip.compress(game, compresslevel=9, mtime=0)).decode()
+    loader = (
+        f"<script>new Response(new Blob([Uint8Array.from(atob('{data}'),c=>c.charCodeAt(0))])"
+        ".stream().pipeThrough(new DecompressionStream('gzip'))).text().then(h=>{"
+        "document.open().write(h);document.close()})</script>"
+    )
+    url = "data:text/html," + quote(loader, safe="!$&'()*+,;=:@/?")
+    if len(url) > 2331:
+        raise ValueError(f"Offline URL exceeds QR version 40-M capacity ({len(url)} bytes)")
+    return url
+
+
+def write_qr(name, url):
     code = zx.create_barcode(url, zx.BarcodeFormat.QRCode, ec_level="M")
     bitmap = code.to_image(scale=8)
     png = Image.frombytes("L", bitmap.shape, bytes(bitmap)).convert("1")
     decoded = zx.read_barcode(png.convert("L"))
     assert decoded and decoded.text == url and decoded.ec_level == "M"
-    payload = decoded.text.split("#")[1]
-    assert gzip.decompress(base64.urlsafe_b64decode(payload + "==")) == html
     size = code.to_image().shape[0]
-    print(f"QR version {decoded.extra['Version']}, {size} modules including quiet zone")
+    print(f"{name}: {len(url)} bytes, version {decoded.extra['Version']}-M, {size} modules including quiet zone")
     svg = code.to_svg().replace("<svg ", f'<svg viewBox="0 0 {size} {size}" shape-rendering="crispEdges" ')
-    (SITE / "qr.svg").write_text(svg, encoding="utf8", newline="\n")
-    png.save(SITE / "qr.png")
+    (SITE / f"{name}.svg").write_text(svg, encoding="utf8", newline="\n")
+    png.save(SITE / f"{name}.png")
+
+
+def build():
+    html, url = pack()
+    write_qr("offline", offline_url(html))
+    write_qr("qr", url)
+    payload = url.split("#")[1]
+    assert gzip.decompress(base64.urlsafe_b64decode(payload + "==")) == html
     (SITE / "payload.txt").write_text(payload, encoding="ascii")
 
     # Pin the exact fragment, before decoding or inflating any user-provided input.

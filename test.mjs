@@ -1,14 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { gunzipSync } from 'node:zlib'
+import { execFileSync } from 'node:child_process'
 import { chromium, webkit } from 'playwright-core'
 
 const home = process.env.SITE_URL || 'http://127.0.0.1:8765/'
 const fragment = readFileSync('docs/payload.txt','utf8')
 const url = home + '#' + fragment
+const offlineUrl = execFileSync('python', ['-c', `
+from PIL import Image
+import zxingcpp
+print(zxingcpp.read_barcode(Image.open("docs/offline.png").convert("L")).text)
+`], {encoding:'utf8'}).trim()
 
 for (const engine of [chromium, webkit]) {
+  test(engine.name() + ' — first launch from the offline QR with no network or cache', async t => {
+    assert.ok(offlineUrl.startsWith('data:text/html,'))
+    const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {})
+    t.after(() => browser.close())
+    const page = await browser.newPage({
+      viewport: {width:390,height:844}, isMobile:true, hasTouch:true, offline:true,
+      serviceWorkers:'block'
+    })
+    page.setDefaultTimeout(5000)
+    const requests = []
+    page.on('request', r => requests.push(r.url()))
+    await page.goto(offlineUrl, {waitUntil:'commit'})
+    await page.locator('#go').tap()
+    await page.getByText('Drop',{exact:true}).tap()
+    assert.equal(await page.locator('#points').textContent(),'100')
+    await page.locator('#hold').tap()
+    assert.equal(await page.locator('#go').textContent(),'Resume')
+    assert.deepEqual(requests,[])
+  })
+
   test(engine.name() + ' — scan, play, lose, restart and reopen offline', async t => {
     const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {})
     t.after(() => browser.close())
@@ -65,8 +90,13 @@ for (const engine of [chromium, webkit]) {
     assert.deepEqual(await pixel(4,14),cyan)
     assert.equal(await score(),'0')
     await page.locator('.scan').tap()
-    await page.locator('dialog img').evaluate(img=>img.decode())
-    await page.locator('dialog button').tap()
+    const qr = page.locator('dialog img')
+    for (const [label,file] of [['Web link','qr.png'],['Offline','offline.png']]) {
+      await page.getByRole('button',{name:label, exact:true}).tap()
+      await qr.evaluate(img=>img.decode())
+      assert.equal(await qr.getAttribute('src'),file)
+    }
+    await page.getByRole('button',{name:'Close'}).tap()
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
     assert.ok(!requests.some(r=>r.endsWith('payload.txt')))
     assert.deepEqual(errors,[])
@@ -80,12 +110,6 @@ for (const engine of [chromium, webkit]) {
     const bare = await context.newPage()
     await bare.goto(home)
     await bare.frameLocator('iframe').locator('#go').waitFor()
-
-    const standalone = await context.newPage()
-    await standalone.setContent(gunzipSync(Buffer.from(fragment,'base64url')).toString())
-    await standalone.locator('#go').tap()
-    await standalone.getByText('Drop',{exact:true}).tap()
-    assert.equal(await standalone.locator('#points').textContent(),'100')
 
     await context.setOffline(false)
     const invalid = await context.newPage()

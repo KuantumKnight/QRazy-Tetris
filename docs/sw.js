@@ -1,6 +1,6 @@
-const cacheName = 'qrazy-drop-v2'
+const cacheName = 'qrazy-drop-v3'
 const root = self.registration.scope
-const shell = ['./','style.css','block.svg','launcher.js','cabinet.css','sky.js','qr.png']
+const shell = ['./','style.css','block.svg','launcher.js','cabinet.css','sky.js','qr.png','offline.png']
 
 self.oninstall = event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)))
