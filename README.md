@@ -1,4 +1,4 @@
-<h1 align="center">QRazy Drop</h1>
+<h1 align="center">QRazy Tetris</h1>
 <p align="center">
   A complete falling-block game in a single QR code.<br>
   <strong>2,314 bytes used. 17 bytes to spare.</strong>
@@ -9,7 +9,7 @@
   <a href="game.html">Read the game code</a>
 </p>
 <p align="center">
-  <a href="https://kuantumknight.github.io/QRazy-Tetris/"><img src=".github/demo.gif" width="900" alt="QRazy Drop reads the QR, verifies the bytes, unpacks the HTML and starts a round. The first drop clears a row."></a>
+  <a href="https://kuantumknight.github.io/QRazy-Tetris/"><img src=".github/demo.gif" width="900" alt="QRazy Tetris reads the QR, verifies the bytes, unpacks the HTML and starts a round. The first drop clears a row."></a>
 </p>
 
 ## Try it in 10 seconds
@@ -27,11 +27,11 @@ Clear rows for 100 points each as the blocks speed up. When the next piece runs 
 
 ## How the game fits
 
-A [Version 40 QR with medium error correction](https://www.qrcode.com/en/about/version.html) holds **2,331 bytes** in byte mode. The offline game starts out 512 bytes too large, even after minification.
+A [Version 40 QR with medium error correction](https://www.qrcode.com/en/about/version.html) holds **2,331 bytes** in byte mode. The offline game starts out 508 bytes too large, even after minification.
 
 | Stage | Bytes | What's inside |
 | --- | ---: | --- |
-| Minified HTML | 2,843 | Canvas renderer, seven pieces, collision checks, scoring, controls and styling |
+| Minified HTML | 2,839 | Canvas renderer, seven pieces, collision checks, scoring, controls and styling |
 | Gzip | 1,552 | The same HTML compressed into binary |
 | Base64 | 2,072 | Text that can travel inside a URL |
 | Final QR payload | **2,314** | The encoded game plus 242 bytes for the data URL and inline loader |
@@ -58,7 +58,7 @@ The skyline, scanner and unpacking interface belong to the website. The offline 
 2. Use a QR reader that can copy the full scan as text. It starts with `data:text/html,`.
 3. Paste the entire result into a compatible browser's address bar, press **Go**, then **Play**.
 
-<a href="docs/offline.png"><img src="docs/offline.png" width="555" alt="Self-contained offline QRazy Drop game"></a>
+<a href="docs/offline.png"><img src="docs/offline.png" width="555" alt="Self-contained offline QRazy Tetris game"></a>
 
 Some camera apps only recognize web links, and browsers can restrict [data URLs](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data). Only open embedded HTML from sources you trust. If your phone blocks it, use the web reader, which also works offline after its first successful load while the site remains cached.
 

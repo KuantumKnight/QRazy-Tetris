@@ -1,4 +1,4 @@
-const cacheName = 'qrazy-drop-v5'
+const cacheName = 'qrazy-tetris-v6'
 const root = self.registration.scope
 const shell = ['./','style.css','block.svg','launcher.js','cabinet.css','sky.js','qr.png','offline.png','jsQR.min.js']
 
@@ -8,7 +8,7 @@ self.oninstall = event => {
 self.onactivate = event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith('qrazy-drop-') && key !== cacheName) await caches.delete(key)
+      if (key !== cacheName && (key.startsWith('qrazy-tetris-') || key.startsWith('qrazy-drop-'))) await caches.delete(key)
     }
     await clients.claim()
   })())

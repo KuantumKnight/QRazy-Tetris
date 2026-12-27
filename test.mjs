@@ -8,11 +8,15 @@ const home = process.env.SITE_URL || 'http://127.0.0.1:8765/'
 const fragment = readFileSync('docs/payload.txt','utf8')
 const url = home + '#' + fragment
 
-// Keep gravity from moving the piece between input and canvas checks on slow runners.
-async function freezeGravity(page) {
+// Pause first so the iframe cancels its real timer before the test clock takes over.
+async function freezeGravity(page,game) {
+  await game.locator('#hold').tap()
+  const go = game.locator('#go')
+  assert.equal(await go.textContent(),'Resume')
   const start = Date.now()
   await page.clock.install({time:start})
   await page.clock.pauseAt(start+5000)
+  await go.tap()
 }
 
 async function expectCyan(page,x,y) {
@@ -35,8 +39,9 @@ for (const engine of [chromium, webkit]) {
     t.after(() => browser.close())
     const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844},isMobile:true,hasTouch:true})
     page.setDefaultTimeout(10000)
-    await freezeGravity(page)
     await page.goto(home)
+    assert.match(await page.title(), /^QRazy Tetris /)
+    await page.getByRole('heading', {name:'QRazy Tetris', exact:true}).waitFor()
     const file = page.locator('#file')
     await file.setInputFiles('docs/block.svg')
     await page.getByText(/No readable QR/).waitFor()
@@ -52,6 +57,7 @@ for (const engine of [chromium, webkit]) {
     assert.match(await page.locator('pre').textContent(),/^1f 8b/)
     await page.locator('#play').tap()
     const game = page.frameLocator('iframe')
+    await freezeGravity(page,game)
     const tap = key => game.getByText(key,{exact:true}).tap()
     await tap('Left')
     await expectCyan(page,2,1)
@@ -80,6 +86,7 @@ for (const engine of [chromium, webkit]) {
     page.on('request', r => requests.push(r.url()))
     await page.goto(offlineUrl, {waitUntil:'commit'})
     await page.locator('#go').tap()
+    assert.equal(await page.title(),'QRazy Tetris')
     await page.getByText('Drop',{exact:true}).tap()
     assert.equal(await page.locator('#points').textContent(),'100')
     await page.locator('#hold').tap()
@@ -95,7 +102,6 @@ for (const engine of [chromium, webkit]) {
     })
     context.setDefaultTimeout(12000)
     const page = await context.newPage()
-    await freezeGravity(page)
     const errors = []
     const requests = []
     page.on('pageerror', e => errors.push(e.message))
@@ -108,9 +114,7 @@ for (const engine of [chromium, webkit]) {
     await page.locator('#play').tap()
     await control('Drop').tap()
     assert.equal(await score(),'100')
-    await game.locator('#hold').tap()
-    assert.equal(await go.textContent(),'Resume')
-    await go.tap()
+    await freezeGravity(page,game)
     for(let n=0; n<17 && await go.isHidden(); n++) await control('Drop').tap()
     assert.match(await go.textContent(),/Game over/)
     const final = await score()

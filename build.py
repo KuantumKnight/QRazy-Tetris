@@ -34,7 +34,7 @@ def pack():
 def offline_url(html):
     # Give the game its own compact skin without invalidating printed web QRs.
     css = b"".join(Path("offline.css").read_bytes().splitlines())
-    skin = b"<title>QRazy Drop</title><style>" + css + b"</style>"
+    skin = b"<title>QRazy Tetris</title><style>" + css + b"</style>"
     game = re.sub(b"<style>.*?</style>", skin, html)
     data = base64.b64encode(gzip.compress(game, compresslevel=9, mtime=0)).decode()
     loader = (

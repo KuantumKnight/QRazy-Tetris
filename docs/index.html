@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090f26">
-  <title>QRazy Drop · A game in one QR code</title>
+  <title>QRazy Tetris · A game in one QR code</title>
   <meta name="description" content="A complete offline falling-block game in 2,314 bytes. Scan a QR code, inspect the compressed bytes and play in your browser.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="QRazy Drop · A game in one QR code">
+  <meta property="og:title" content="QRazy Tetris · A game in one QR code">
   <meta property="og:description" content="One QR code holds the whole game. Watch 2,314 bytes turn into a playable arcade board.">
   <meta property="og:url" content="https://kuantumknight.github.io/QRazy-Tetris/">
   <meta property="og:image" content="https://kuantumknight.github.io/QRazy-Tetris/social.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="QRazy Drop, a falling-block game, alongside the QR code that holds it.">
+  <meta property="og:image:alt" content="QRazy Tetris, a falling-block game, alongside the QR code that holds it.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="block.svg">
   <link rel="stylesheet" href="style.css">
@@ -25,12 +25,12 @@
   <canvas id="sky" aria-hidden="true"></canvas>
   <main class="home">
     <section class="intro">
-      <h1 aria-label="QRazy Drop">
+      <h1 aria-label="QRazy Tetris">
         <svg viewBox="0 0 39 9" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" d="M1 0h5v1h1v5H6v1h1v1H5V7H1V6H0V1h1zm1 2v3h1V4h1v1h1V2zM8 0h6v1h1v3h-1v1h1v2h-2V6h-1V5h-2v2H8zm2 2v1h3V2zm7-2h5v1h1v6h-2V5h-3v2h-2V1h1zm1 2v1h3V2zM24 0h7v2h-1v1h-1v1h-1v1h3v2h-7V5h1V4h1V3h1V2h-3zM32 0h2v2h1v1h1V2h1V0h2v3h-1v1h-1v1h-1v2h-2V5h-1V4h-1z"/>
         </svg>
-        <svg viewBox="0 0 31 9" fill="currentColor" aria-hidden="true">
-          <path fill-rule="evenodd" d="M0 0h5v1h1v1h1v3H6v1H5v1H0zm2 2v3h2V4h1V3H4V2zM8 0h6v1h1v3h-1v1h1v2h-2V6h-1V5h-2v2H8zm2 2v1h3V2zm7-2h5v1h1v5h-1v1h-5V6h-1V1h1zm1 2v3h3V2zM24 0h6v1h1v3h-1v1h-4v2h-2zm2 2v1h3V2z"/>
+        <svg viewBox="0 0 47 9" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M0 0h7v2H5v5H2V2H0zM8 0h7v2h-5v1h4v1h-4v1h5v2H8zM16 0h7v2h-2v5h-3V2h-2zM24 0h6v1h1v3h-1v1h1v2h-2V6h-1V5h-2v2h-2zm2 2v1h3V2zM32 0h7v2h-2v3h2v2h-7V5h2V2h-2zM41 0h6v2h-5v1h4v1h1v2h-1v1h-6V5h5V4h-4V3h-1V1h1z"/>
         </svg>
       </h1>
       <div class="explanation">
@@ -38,7 +38,7 @@
         <small>Select a step to inspect its output.</small>
       </div>
       <div class="actions">
-        <p>Scan or upload a QRazy Drop code to unpack the game and play.</p>
+        <p>Scan or upload a QRazy Tetris code to unpack the game and play.</p>
         <input id="file" type="file" accept="image/*" hidden>
         <button id="upload" class="key yellow">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6"/></svg>
@@ -63,10 +63,10 @@
       <div id="sample">
         <div class="bar">
           <strong>Game QR</strong>
-          <a href="offline.png" download="QRazy-Drop.png">Download ↓</a>
+          <a href="offline.png" download="QRazy-Tetris.png">Download ↓</a>
         </div>
         <button class="preview" aria-label="Enlarge or switch QR" aria-haspopup="dialog">
-          <img src="offline.png" alt="QRazy Drop offline QR">
+          <img src="offline.png" alt="QRazy Tetris offline QR">
         </button>
         <button class="key mint" id="demo">Unpack this QR <span aria-hidden="true">→</span></button>
       </div>
@@ -90,7 +90,7 @@
       <p id="status" role="alert" hidden></p>
     </section>
     <section class="cabinet" aria-label="Arcade">
-      <iframe title="QRazy Drop game" sandbox="allow-scripts" hidden></iframe>
+      <iframe title="QRazy Tetris game" sandbox="allow-scripts" hidden></iframe>
     </section>
     <button class="scan" aria-label="Show offline and web QR codes" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -108,7 +108,7 @@
       <button type="button" aria-pressed="false">Web link</button>
       <button aria-label="Close">×</button>
     </form>
-    <img src="offline.png" alt="QRazy Drop QR code" loading="lazy">
+    <img src="offline.png" alt="QRazy Tetris QR code" loading="lazy">
     <p aria-live="polite">Copy the full scan into your browser’s address bar. No internet needed.</p>
   </dialog>
 </body>

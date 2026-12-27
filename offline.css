@@ -3,4 +3,4 @@ button{font:inherit;width:23%;height:9dvh;touch-action:manipulation;color:white;
 canvas{display:block;margin:auto;height:min(75dvh,180vw)}
 b{color:#fd5}
 #go{position:absolute;top:42%;background:#fd5;color:#111;margin:0;left:50%;transform:translateX(-50%);width:min(65%,44dvh)}
-nav button:last-child{background:#5ed;color:#111}
+nav>:last-child{background:#5ed;color:#111}

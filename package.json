@@ -1,5 +1,5 @@
 {
-  "name": "qrazy-drop",
+  "name": "qrazy-tetris",
   "private": true,
   "scripts": {
     "build": "python build.py",

@@ -134,8 +134,8 @@ dialog img { display: block; width: 100%; image-rendering: pixelated }
   }
   .intro { justify-self: start }
   h1 { display: flex; align-items: start; gap: 4%; width: min(62vw,31dvh); padding-left: 4px }
-  h1 svg { width: 53%; filter: drop-shadow(0 2px #549cff) }
-  h1 svg + svg { width: 42%; filter: drop-shadow(0 2px #f27921) }
+  h1 svg { width: 43.5%; filter: drop-shadow(0 2px #549cff) }
+  h1 svg + svg { width: 52.5%; filter: drop-shadow(0 2px #f27921) }
   .keys, .scan :is(img, span, strong) { display: none }
   .scan { display: grid; place-items: center; width: 44px; height: 44px }
   .scan > svg { display: block; width: 28px }
@@ -255,8 +255,8 @@ pre {
   .home { width:min(92%,422px); grid-template-columns:100%; gap:18px; padding:24px 0 34px; align-content:center }
   .home .intro { width:100%; text-align:center }
   .home h1 { width:min(100%,335px); padding:0; margin:auto; display:flex }
-  .home h1 svg { width:53% }
-  .home h1 svg + svg { width:42% }
+  .home h1 svg { width:43.5% }
+  .home h1 svg + svg { width:52.5% }
   .actions { display:grid; grid-template-columns:1fr 1fr; gap:12px }
   .actions p { grid-column:1/-1; margin:10px 0 3px; font-size:15px }
   #detail { margin:14px 0 6px; min-height:65px; font-size:15px }

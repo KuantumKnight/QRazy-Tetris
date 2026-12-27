@@ -1,5 +1,7 @@
 const expected = '38a5b577f734abae6493e53799e2a89572eccad821c270f0e9636144b8b4c428'
-const expectedOffline = 'dc0959e8d01f38034fd1192dafe64c7093c01d5bbeed33821137c5f4e8d25a79'
+const expectedOffline = '381e4845a8027ff6b43c7f7c864af9606f8fad8eefd26f6ca6029a91a4154a34'
+// Printed offline codes from before the rename contain the original title.
+const previousOffline = 'dc0959e8d01f38034fd1192dafe64c7093c01d5bbeed33821137c5f4e8d25a79'
 
 const $ = selector => document.querySelector(selector)
 const frame = $('iframe')
@@ -24,7 +26,7 @@ const progress = $('#process')
 const steps = progress.querySelectorAll('li button')
 const descriptions = [
   'The black and white squares encode a line of text containing the game.',
-  'The SHA-256 fingerprint matches a known QRazy Drop build.',
+  'The SHA-256 fingerprint matches a known QRazy Tetris build.',
   'Base64 turns the compressed bytes into text. Here are the original gzip bytes in hexadecimal.',
   'The browser unzipped the game. This HTML contains the board, controls and scoring.'
 ]
@@ -95,7 +97,7 @@ function step(index, result, text) {
 
 const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2,'0')).join('')
 const byteCount = n => n.toLocaleString('en-US') + ' B'
-const unrecognized = 'Incomplete or unrecognized game. Use a QRazy Drop code.'
+const unrecognized = 'Incomplete or unrecognized game. Use a QRazy Tetris code.'
 
 const webPrefix = 'https://kuantumknight.github.io/QRazy-Tetris/#'
 async function unpack(raw) {
@@ -106,7 +108,8 @@ async function unpack(raw) {
   // Verify the entire offline document before extracting its data. Never run scanned scripts.
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input))
   const digest = hex(new Uint8Array(hash))
-  if (digest !== (offline ? expectedOffline : expected)) return reset(unrecognized)
+  const verified = offline ? [expectedOffline, previousOffline].includes(digest) : digest === expected
+  if (!verified) return reset(unrecognized)
   await step(1, 'SHA-256 match', digest)
   const encoded = offline ? decodeURIComponent(input).match(/atob\('([^']+)'\)/)[1]
                           : input.replaceAll('-', '+').replaceAll('_', '/')
