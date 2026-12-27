@@ -94,7 +94,8 @@ strong { text-transform: uppercase; font: 900 18px/1.1 monospace; letter-spacing
 .scan span { font-size: 15px; padding: 4px 12px }
 .scan b { font: 20px Arial }
 dialog {
-  width: min(94vw, 84dvh, 869px);
+  width: min(100vw - 8px, 84dvh, 869px);
+  max-width: 100vw;
   margin: auto;
   padding: 0;
   background: #121f3d;
@@ -107,6 +108,9 @@ form { display: flex; justify-content: space-between; align-items: center; paddi
 form button { width: 46px; height: 46px; font-size: 32px }
 dialog img { display: block; width: 100%; image-rendering: pixelated }
 
+@media (max-width: 500px) {
+  dialog { width: min(100vw - 8px, 350px) }
+}
 @media (max-width: 1230px), (max-height: 670px) {
   .scan img { width: 266px }
 }

@@ -1,4 +1,4 @@
-const cacheName = 'qrazy-drop-v1'
+const cacheName = 'qrazy-drop-v2'
 const root = self.registration.scope
 const shell = ['./','style.css','block.svg','launcher.js','cabinet.css','sky.js','qr.png']
 
