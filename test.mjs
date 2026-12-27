@@ -81,10 +81,6 @@ for (const engine of [chromium, webkit]) {
     const go = game.locator('#go')
     const score = () => game.locator('#points').textContent()
     const control = key => game.locator('nav').getByText(key, {exact:true})
-    const board = game.locator('canvas')
-    const pixel = (x,y) => board.evaluate((c,[x,y]) =>
-      [...c.getContext('2d').getImageData(x*32+16, y*32+16, 1, 1).data].slice(0,3), [x,y])
-
     await page.locator('#play').tap()
     await control('Drop').tap()
     assert.equal(await score(),'100')
@@ -98,23 +94,33 @@ for (const engine of [chromium, webkit]) {
     assert.equal(await score(),'0')
     assert.equal(await game.locator('#best').textContent(),final)
 
-    // The opening bar advances one row per tick, except while paused.
+    // Wait for each touch to reach the board before sending keyboard input.
+    const gameFrame = page.frame({url:'about:srcdoc'})
+    async function expectCyan(x,y) {
+      await gameFrame.waitForFunction(([x,y]) => {
+        const ctx = document.querySelector('canvas').getContext('2d')
+        const [r,g,b] = ctx.getImageData(x*32+16,y*32+16,1,1).data
+        return r === 54 && g === 227 && b === 238
+      }, [x,y], {timeout:2000})
+    }
+    await expectCyan(3,1)
     await page.clock.runFor(760)
     await page.keyboard.press('Space')
     await page.clock.runFor(2000)
     assert.equal(await go.isVisible(),true)
     await page.keyboard.press('Space')
-    const cyan = [54,227,238]
     await page.keyboard.press('ArrowLeft')
-    assert.deepEqual(await pixel(2,2),cyan)
+    await expectCyan(2,2)
     await control('Right').tap()
+    await expectCyan(5,2)
     for (let i=0; i<5; i++) await page.keyboard.press('ArrowLeft')
-    assert.deepEqual(await pixel(0,2),cyan)
+    await expectCyan(0,2)
     for (let i=0; i<3; i++) await page.keyboard.press('ArrowRight')
+    await expectCyan(5,2)
     await control('Rotate').tap()
-    assert.deepEqual(await pixel(4,1),cyan)
+    await expectCyan(4,1)
     await page.keyboard.press('ArrowDown')
-    assert.deepEqual(await pixel(4,14),cyan)
+    await expectCyan(4,14)
     assert.equal(await score(),'0')
     await page.locator('.scan').tap()
     const qr = page.locator('dialog img')
