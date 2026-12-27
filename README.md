@@ -1,56 +1,106 @@
-# QRazy Drop
+<h1 align="center">QRazy Drop</h1>
+<p align="center">
+  A complete falling-block game in a single QR code.<br>
+  <strong>2,314 bytes used. 17 bytes to spare.</strong>
+</p>
+<p align="center">
+  <a href="https://kuantumknight.github.io/QRazy-Tetris/"><strong>Play the demo</strong></a> &nbsp; · &nbsp;
+  <a href="docs/offline.png">Get the offline QR</a> &nbsp; · &nbsp;
+  <a href="game.html">Read the game code</a>
+</p>
+<p align="center">
+  <a href="https://kuantumknight.github.io/QRazy-Tetris/"><img src=".github/demo.gif" width="900" alt="QRazy Drop reads the QR, verifies the bytes, unpacks the HTML and starts a round. The first drop clears a row."></a>
+</p>
 
-[**Offline QR (PNG)**](docs/offline.png) · [Offline QR (SVG)](docs/offline.svg) · [Play on the web](https://kuantumknight.github.io/QRazy-Tetris/)
+## Try it in 10 seconds
 
-## Watch the game unpack
+[Open the reader](https://kuantumknight.github.io/QRazy-Tetris/), choose **Unpack this QR**, then **Play game**. Hit **Drop** right away. The first bar fits the gap at the bottom for an instant 100 points.
 
-Open the [QR reader](https://kuantumknight.github.io/QRazy-Tetris/) and choose **Upload QR image**, **Scan with camera**, or **Unpack this QR** to try the included code. For a camera scan, center the whole QR in the frame. The reader accepts either QRazy Drop code.
+Clear rows for 100 points each as the blocks speed up. When the next piece runs out of room, **Retry** starts a fresh round. Your best score lasts until you leave the game.
 
-Select a step to inspect the QR text, verification fingerprint, compressed bytes or final HTML. Press **Play game** to start. The browser reads the image locally with [jsQR](https://github.com/cozmo/jsQR) and stops the camera after scanning. No image goes to a server.
-
-## Play offline on the first scan
-
-1. Scan the code below with a QR reader that can copy the entire result as text.
-2. Copy the full result, starting with `data:text/html,`. Paste it into a compatible browser's address bar and press **Go**.
-3. Tap **Play**. You can do all three steps in airplane mode on a device that has never visited the game.
-
-<a href="docs/offline.png"><img src="docs/offline.png" width="555" alt="QRazy Drop offline game"></a>
-
-Some phone cameras only offer web links, and some browsers restrict [data URLs](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data). If your scanner shows no usable action, try a reader that supports copying raw text. Only open embedded games from sources you trust.
-
-For a normal camera link, use the [web QR](docs/qr.png). It needs internet on the first visit and works offline afterward while the launcher stays cached. Both codes are available from the QR button in the web game.
-
-## How to play
-
-Tap **Play**, then **Drop**. The first bar fits the gap at the bottom. Clear rows for 100 points each as the blocks speed up. The game ends when the next piece has no room to enter. **Retry** starts a fresh round and keeps your best score until you leave the page.
-
-| Action | Touch | Keyboard |
+| Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move | Left / Right | ← / → |
-| Rotate clockwise | Rotate | ↑ |
-| Drop instantly | Drop | ↓ |
-| Start, pause, resume or retry | Play, pause icon, Resume or Retry | Space |
+| Move | <kbd>←</kbd> <kbd>→</kbd> | Left / Right |
+| Rotate clockwise | <kbd>↑</kbd> | Rotate |
+| Drop instantly | <kbd>↓</kbd> | Drop |
+| Start, pause, resume or retry | <kbd>Space</kbd> | Play / Pause / Resume / Retry |
 
-## What's in the QR?
+## How the game fits
 
-The **offline QR** holds a 2,314-byte HTML data URL. It includes the compressed game, compact styling and the code that decompresses it using the browser's built-in gzip support. It makes no network requests and needs no cache, service worker or previous visit.
+A [Version 40 QR with medium error correction](https://www.qrcode.com/en/about/version.html) holds **2,331 bytes** in byte mode. The offline game starts out 512 bytes too large, even after minification.
 
-The **web QR** contains a 1,936-byte HTTPS URL. Everything after the `#` is a Base64URL-encoded gzip stream. It expands from 1,417 bytes into a complete HTML game with its own board, drawing code, controls and scoring. You can also open [game.html](game.html) directly in a browser.
+| Stage | Bytes | What's inside |
+| --- | ---: | --- |
+| Minified HTML | 2,843 | Canvas renderer, seven pieces, collision checks, scoring, controls and styling |
+| Gzip | 1,552 | The same HTML compressed into binary |
+| Base64 | 2,072 | Text that can travel inside a URL |
+| Final QR payload | **2,314** | The encoded game plus 242 bytes for the data URL and inline loader |
 
-The reader checks the full offline data URL or the web link's fragment against its expected SHA-256 digest. It extracts the verified game, adds the arcade styling and displays it in a sandboxed frame. It never follows uploaded links or executes the QR's loader. The first visit to the website requires a connection. The service worker caches the reader, decoder and artwork for later offline use.
+The [build script](build.py) minifies [the game](game.html), applies the [compact offline styling](offline.css) and generates both QR codes. It reads each generated image back and compares the decoded bytes against the original input.
 
-## Build and test
+Upload a QR image or scan one with your camera to follow the process in reverse. Select any step to inspect the raw text, SHA-256 fingerprint, compressed bytes or final HTML. The [reader](docs/launcher.js) processes images on your device, checks the fingerprint before decompression and runs the verified game in a sandboxed frame.
 
-Use Python 3.11+, Node.js 22+ and Chrome. Run these commands in the repository root.
+The skyline, scanner and unpacking interface belong to the website. The offline QR carries everything needed for gameplay, including its own styling. It makes zero network requests, even on the first play.
+
+## Pick a QR
+
+| | [Offline QR](docs/offline.png) | [Web QR](docs/qr.png) |
+| --- | --- | --- |
+| Encoded size | 2,314 bytes | 1,936 bytes |
+| First play | Works in airplane mode with a compatible reader and browser | Tap the camera link while online |
+| Where the game lives | Inside a self-contained HTML data URL | Inside the link after `#`. The website supplies the launcher. |
+| Downloads | [PNG](docs/offline.png) · [SVG](docs/offline.svg) | [PNG](docs/qr.png) · [SVG](docs/qr.svg) |
+
+<details>
+<summary><strong>Try the offline QR in airplane mode</strong></summary>
+
+1. Display the code below on another screen. Put your phone in airplane mode.
+2. Use a QR reader that can copy the full scan as text. It starts with `data:text/html,`.
+3. Paste the entire result into a compatible browser's address bar, press **Go**, then **Play**.
+
+<a href="docs/offline.png"><img src="docs/offline.png" width="555" alt="Self-contained offline QRazy Drop game"></a>
+
+Some camera apps only recognize web links, and browsers can restrict [data URLs](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data). Only open embedded HTML from sources you trust. If your phone blocks it, use the web reader, which also works offline after its first successful load while the site remains cached.
+
+</details>
+
+## Run locally
+
+[![Game checks](https://github.com/KuantumKnight/QRazy-Tetris/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/KuantumKnight/QRazy-Tetris/actions/workflows/checks.yml)
+
+For the game alone, open [game.html](game.html) in a browser. To try the full reader, serve the checked-in site from the repository root.
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+
+Open [localhost](http://127.0.0.1:8765/). No build or API key is required.
+
+<details>
+<summary><strong>Rebuild the QRs and run the browser tests</strong></summary>
+
+Use Python 3.11, Node.js 24 and Chrome. With the server running, open a second terminal in the repository root and use a Python virtual environment.
 
 ```sh
 python -m pip install -r requirements.txt
 npm ci
 npm run build
 npx playwright-core install webkit
-python -m http.server 8765 --bind 127.0.0.1 --directory docs
+npm test
 ```
 
-Open [the local game](http://127.0.0.1:8765/) or run `npm test` in a second terminal. The offline tests decode the PNG and open the result in fresh Chromium and WebKit sessions with networking disabled and service workers blocked. Run just those tests without a server with `node --test --test-name-pattern="first launch" test.mjs`.
+On Linux, use `npx playwright-core install --with-deps webkit` to include system dependencies.
 
-The build minifies the game and QR decoder, checks both QR images byte-for-byte and writes the verification digests. The web URL must stay below 2,000 bytes. The offline QR uses up to 2,331 bytes with medium error correction. Publish `docs/` from the `main` branch with GitHub Pages. Change `PREFIX` in `build.py` if the public address changes. Increment the cache version in `docs/sw.js` when updating the site. A changed digest requires a fresh web QR. Existing offline codes keep working independently.
+To verify first-launch offline play without a local server, run just the following tests after installing the dependencies.
+
+```sh
+node --test --test-name-pattern="first launch" test.mjs
+```
+
+The [tests](test.mjs) decode the actual PNG and open the result in fresh Chrome and WebKit sessions with networking disabled and service workers blocked. The full suite also covers uploads, a simulated camera feed, game controls, restart, rejected input and cached offline play.
+
+To host a fork, set `PREFIX` in [build.py](build.py) to your Pages URL ending in `/#` and update the preview URLs in [index.html](docs/index.html). Rebuild, bump the cache version in [sw.js](docs/sw.js) and publish `docs/` from `main`. A changed web game fingerprint requires a fresh web QR. Existing standalone codes keep their original game.
+
+</details>
+
+Built with JavaScript and Canvas. [Terser](https://github.com/terser/terser) minifies the game, [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) generates the codes and [jsQR](https://github.com/cozmo/jsQR) reads them in the browser.
